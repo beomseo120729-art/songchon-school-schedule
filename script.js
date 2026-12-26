@@ -41,6 +41,7 @@ const viewPopup = document.getElementById("viewPopup");
 // 달력 그리기
 // =========================
 
+
 function drawCalendar() {
     calendar.innerHTML = "";
 
@@ -72,19 +73,35 @@ function drawCalendar() {
 
         const dayEvents = schedules[key] || [];
 
-        dayEvents.forEach(event => {
+        // PC에서는 기존처럼 모두 표시
+        // 모바일에서는 CSS로 2개까지만 보이게 처리
+        dayEvents.forEach((event, index) => {
             const eventName = document.createElement("div");
             eventName.className = "event-name";
             eventName.textContent = event.type || "기타";
-eventName.dataset.type = event.type || "기타";
+            eventName.dataset.type = event.type || "기타";
+
+            if (index >= 2) {
+                eventName.classList.add("extra-event");
+            }
+
             day.appendChild(eventName);
         });
+
+        // 모바일에서 숨겨지는 일정 개수 표시
+        if (dayEvents.length > 2) {
+            const more = document.createElement("div");
+            more.className = "event-more";
+            more.textContent = `+${dayEvents.length - 2}`;
+            day.appendChild(more);
+        }
 
         day.onclick = () => openSchedule(i);
 
         calendar.appendChild(day);
     }
 }
+
 
 
 // =========================

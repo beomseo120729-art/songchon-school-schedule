@@ -110,36 +110,23 @@
 
             </div>
 
-            <span class="section-icon mint-icon">
-
+           <span class="section-icon mint-icon">
     <svg viewBox="0 0 48 48" aria-hidden="true">
-
         <rect x="7" y="10" width="30" height="29" rx="4"
-
               fill="none" stroke="currentColor" stroke-width="2.5"/>
-
         <path d="M7 18h30 M15 6v8 M29 6v8"
-
               fill="none" stroke="currentColor" stroke-width="2.5"
-
               stroke-linecap="round"/>
-
-        <rect x="13" y="23" width="5" height="5" rx="1" fill="currentColor" opacity=".65"/>
-
-        <rect x="22" y="23" width="5" height="5" rx="1" fill="currentColor" opacity=".65"/>
-
+        <rect x="13" y="23" width="5" height="5" rx="1"
+              fill="currentColor" opacity=".65"/>
+        <rect x="22" y="23" width="5" height="5" rx="1"
+              fill="currentColor" opacity=".65"/>
         <circle cx="34" cy="34" r="10" fill="#e4f5f0"
-
                 stroke="currentColor" stroke-width="2.5"/>
-
         <path d="M34 28v6l4 2"
-
               fill="none" stroke="currentColor" stroke-width="2.5"
-
               stroke-linecap="round" stroke-linejoin="round"/>
-
     </svg>
-
 </span>
 
         </div>
@@ -153,201 +140,128 @@
     </section>
 
     <!-- 급식과 최근 일정을 나란히 배치 -->
-
 <div class="bottom-sections">
 
     <!-- 오늘의 급식 -->
-
     <section class="schedule-section lunch-section">
-                <div class="section-heading meal-heading">
 
+        <div class="section-heading meal-heading">
             <div class="meal-title">
-
                 <span class="section-label">TODAY'S MEAL</span>
-
                 <h2>오늘의 급식</h2>
-
             </div>
 
+            
             <div class="meal-heading-right">
+    <p id="mealInfo" class="meal-date"></p>
 
-                <p id="mealInfo" class="meal-date"></p>
+    <span class="section-icon mint-icon meal-icon">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+            <!-- 숟가락 -->
+            <path d="M12 7
+                     C7 7 6 12 6 16
+                     C6 20 8.5 23 12 23
+                     C15.5 23 18 20 18 16
+                     C18 12 17 7 12 7Z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linejoin="round"/>
 
-                <span class="section-icon mint-icon">
+            <path d="M12 23V41"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"/>
 
-    <svg viewBox="0 0 48 48" aria-hidden="true">
-
-    <!-- 숟가락 -->
-
-    <path d="M13 7
-
-             C8 7 6 12 7 17
-
-             C8 21 11 23 13 23
-
-             C16 23 19 20 19 16
-
-             C19 11 17 7 13 7Z"
-
-          fill="none"
-
-          stroke="currentColor"
-
-          stroke-width="2.5"
-
-          stroke-linejoin="round"/>
-
-    <path d="M13 23 L15 42"
-
-          fill="none"
-
-          stroke="currentColor"
-
-          stroke-width="2.5"
-
-          stroke-linecap="round"/>
-
-    <!-- 젓가락 두 개 -->
-
-    <path d="M28 7 L35 42"
-
-          fill="none"
-
-          stroke="currentColor"
-
-          stroke-width="2.5"
-
-          stroke-linecap="round"/>
-
-    <path d="M34 7 L40 42"
-
-          fill="none"
-
-          stroke="currentColor"
-
-          stroke-width="2.5"
-
-          stroke-linecap="round"/>
-
-</svg>
-
-</span>
-
-            </div>
-
+            <!-- 젓가락 -->
+<path d="M27 7L27 41
+         M33 7L33 41"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"/>
+        </svg>
+    </span>
+</div>
         </div>
 
-        <div id="mealMenu" class="schedule-list">
-
-            <p class="empty-schedule">급식 메뉴를 불러오는 중이에요.</p>
-
+        <!-- 급식 메뉴 -->
+        <div id="mealMenu" class="meal-menu">
+            <p class="empty-schedule">급식 정보를 불러오는 중이에요.</p>
         </div>
 
     </section>
 
-        <!-- 가정통신문 -->
-
+       <!-- 가정통신문 게시판 -->
     <section class="schedule-section notice-section">
 
         <div class="section-heading">
-
             <div>
-
                 <span class="section-label">SCHOOL NOTICE</span>
-
-                <h2>게시판</h2>
-
+                <h2>가정통신문</h2>
             </div>
 
-            <span class="section-icon blue-icon">▤</span>
-
+            <span class="section-icon blue-icon">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <rect x="7" y="10" width="34" height="28" rx="4"
+                          fill="none" stroke="currentColor" stroke-width="2.5"/>
+                    <path d="M8 13l16 13 16-13"
+                          fill="none" stroke="currentColor" stroke-width="2.5"
+                          stroke-linejoin="round"/>
+                </svg>
+            </span>
         </div>
 
-        <div class="notice-preview">
-
-            <div id="noticeImageArea" class="notice-image-area">
-
-                <span>가정통신문을 등록해 주세요</span>
-
-            </div>
-
-            <p id="noticeTitle" class="notice-title">
-
-                등록된 가정통신문이 없어요.
-
-            </p>
-
+        <div id="noticeImageArea" class="notice-image-area">
+            가정통신문을 불러오는 중이에요.
         </div>
+
+        <p id="noticeTitle" class="notice-title">
+            등록된 가정통신문이 없습니다.
+        </p>
 
         <div class="notice-controls">
-
-            <button id="prevNotice" type="button">〈</button>
-
+            <button id="prevNotice" type="button">‹</button>
             <span id="noticePage">0 / 0</span>
-
-            <button id="nextNotice" type="button">〉</button>
-
+            <button id="nextNotice" type="button">›</button>
         </div>
 
     </section>
 
     <!-- 최근 일정 -->
-
     <section class="schedule-section">
 
         <div class="section-heading">
-
             <div>
-
                 <span class="section-label">UPCOMING</span>
-
                 <h2>최근 일정</h2>
-
             </div>
 
             <span class="section-icon blue-icon">
-
-    <svg viewBox="0 0 48 48" aria-hidden="true">
-
-        <rect x="10" y="7" width="27" height="34" rx="4"
-
-              fill="none" stroke="currentColor" stroke-width="2.5"/>
-
-        <path d="M16 16h15 M16 23h15 M16 30h11"
-
-              fill="none" stroke="currentColor" stroke-width="2.5"
-
-              stroke-linecap="round"/>
-
-        <path d="M6 15h5 M6 23h5 M6 31h5"
-
-              fill="none" stroke="currentColor" stroke-width="2.5"
-
-              stroke-linecap="round"/>
-
-        <circle cx="34" cy="35" r="7" fill="#e5f3fb"
-
-                stroke="currentColor" stroke-width="2"/>
-
-        <path d="M34 31v4l3 2" fill="none"
-
-              stroke="currentColor" stroke-width="2"
-
-              stroke-linecap="round"/>
-
-    </svg>
-
-</span>
-
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <rect x="10" y="7" width="27" height="34" rx="4"
+                          fill="none" stroke="currentColor"
+                          stroke-width="2.5"/>
+                    <path d="M16 16h15 M16 23h15 M16 30h11"
+                          fill="none" stroke="currentColor"
+                          stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="34" cy="35" r="7"
+                            fill="#e5f3fb" stroke="currentColor"
+                            stroke-width="2"/>
+                    <path d="M34 31v4l3 2"
+                          fill="none" stroke="currentColor"
+                          stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </span>
         </div>
 
         <div id="recentSchedules" class="schedule-list">
-
             <p class="empty-schedule">일정을 불러오는 중이에요.</p>
-
         </div>
 
     </section>
+
 </div>
 </div>
 

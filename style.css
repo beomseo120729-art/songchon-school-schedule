@@ -2234,3 +2234,226 @@ header.school-header {
         height: 200px;
     }
 }
+/* 아이콘 그림 크기 조정 */
+.section-icon svg {
+    width: 30px;
+    height: 30px;
+    display: block;
+    flex-shrink: 0;
+}
+
+
+/* 모바일 일정 개수 표시 */
+.event-more {
+    display: none;
+}
+
+@media (max-width: 600px) {
+
+    /* 세 번째 일정부터 숨기기 */
+    #calendar .day .extra-event {
+        display: none;
+    }
+
+    /* 숨겨진 일정 개수 표시 */
+    #calendar .day .event-more {
+        display: block;
+        margin-top: 3px;
+        padding: 1px 2px;
+        color: #398b78;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.2;
+        text-align: center;
+    }
+}
+
+
+/* =================================
+   일정 상세 보기 - 깔끔한 학교 홈페이지 스타일
+================================= */
+
+#viewPopup .popup-box {
+    max-width: 440px;
+    padding: 27px;
+    border: 1px solid #dce8e9;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 16px 45px rgba(30, 66, 75, 0.13);
+}
+
+/* 일정 제목 */
+#viewPopup #viewTitle {
+    margin: 0 0 12px;
+    padding: 0 35px 13px 0;
+    border-bottom: 1px solid #edf1f1;
+    color: #183b52;
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 1.45;
+    letter-spacing: -0.6px;
+    overflow-wrap: anywhere;
+}
+
+#viewPopup #viewTitle::after {
+    display: none;
+}
+
+/* 일정 넘기기 */
+#viewPopup .event-navigation {
+    margin: 10px 0 16px;
+    gap: 10px;
+}
+
+#viewPopup .event-navigation button {
+    width: 29px;
+    height: 29px;
+    min-width: 29px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #dcebe5;
+    border-radius: 8px;
+    background: #f0faf6;
+    color: #398b78;
+}
+
+#viewPopup #eventCount {
+    color: #71838a;
+    font-size: 12px;
+}
+
+/* 날짜, 장소, 종류 */
+#viewPopup .detail-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 11px 0;
+    border-bottom: 1px solid #edf1f1;
+}
+
+#viewPopup .detail-row p {
+    margin: 0;
+    color: #52666b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* 정보 아이콘 */
+#viewPopup .detail-icon {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border-radius: 11px;
+}
+
+#viewPopup .detail-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+/* 사진 */
+#viewPopup #viewImage {
+    max-height: 280px;
+    object-fit: contain;
+    background: #f7faf9;
+}
+
+/* 일정 내용 */
+#viewPopup .info-box {
+    margin: 17px 0 0;
+    padding: 15px;
+    border: 1px solid #e8efed;
+    border-radius: 11px;
+    background: #f7faf9;
+}
+
+#viewPopup #viewContent {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #52666b;
+    font-size: 14px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+/* 수정 및 삭제 */
+#viewPopup .popup-buttons {
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+#viewPopup .popup-buttons button {
+    min-width: 76px;
+    margin: 0;
+    padding: 9px 15px;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+/* 모바일 */
+@media (max-width: 600px) {
+    #viewPopup .popup-box {
+        padding: 21px 18px;
+        border-radius: 15px;
+    }
+
+    #viewPopup #viewTitle {
+        font-size: 21px;
+    }
+
+    #viewPopup .detail-icon {
+        width: 37px;
+        height: 37px;
+        flex-basis: 37px;
+    }
+}
+/* 일정 상세 팝업 간격 미세 조정 */
+#viewPopup .popup-box {
+    padding: 24px;
+}
+
+#viewPopup .event-navigation {
+    margin: 5px 0 8px;
+}
+
+#viewPopup .detail-row {
+    padding: 8px 0;
+}
+
+#viewPopup .detail-icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+}
+
+#viewPopup .detail-icon svg {
+    width: 19px;
+    height: 19px;
+}
+
+#viewPopup .info-box {
+    margin-top: 13px;
+    padding: 13px;
+}
+/* 급식 숟가락·젓가락 중앙 정렬 */
+.meal-heading-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.meal-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.meal-icon svg {
+    display: block;
+    width: 25px;
+    height: 25px;
+    margin: auto;
+}
