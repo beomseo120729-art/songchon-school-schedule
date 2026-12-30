@@ -1182,11 +1182,11 @@ body {
     line-height: 1.6;
 }
 
-/* 전체 콘텐츠 */
+/* 전체 콘텐츠 - 기존 여백 복구 */
 .container {
-    width: 94%;
-    max-width: 1120px;
-    margin: 34px auto;
+    width: 95%;
+    max-width: 1000px;
+    margin: 30px auto 40px;
 }
 
 /* 학교 제목 */
@@ -2549,47 +2549,3 @@ header.school-header {
     display: none !important;
 }
 
-/* 전체 화면 여백 최종 조정 */
-.container {
-    width: 94%;
-    max-width: 1120px;
-    margin: 30px auto;
-}
-
-@media (max-width: 600px) {
-    .container {
-        width: 92%;
-        max-width: 1120px;
-        margin: 24px auto;
-    }
-}
-
-/* 화면 좌우 여백 강제 적용 */
-html,
-body {
-    width: 100%;
-    margin: 0;
-    padding: 0;
-}
-
-.container {
-    width: calc(100% - 40px) !important;
-    max-width: 1120px !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-}
-
-@media (max-width: 600px) {
-    .container {
-        width: calc(100% - 28px) !important;
-    }
-}
-
-/* 좁은 화면에서도 카드 좌우 여백 확보 */
-@media (max-width: 600px) {
-    .container {
-        width: 88% !important;
-        margin-left: auto !ㄴimportant;
-        margin-right: auto !important;
-    }
-}
