@@ -2455,8 +2455,8 @@ header.school-header {
 
 .meal-icon svg {
     display: block;
-    width: 25px;
-    height: 25px;
+    width: 30px;
+    height: 30px;
     margin: auto;
 }
 
@@ -2549,3 +2549,52 @@ header.school-header {
     display: none !important;
 }
 
+/* 오늘의 급식 메뉴 박스 */
+.meal-menu {
+    min-height: 220px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    background: #f0f7f4;
+    border: 1px solid #dceae5;
+    border-radius: 12px;
+}
+
+/* 급식 메뉴 간격 */
+.meal-menu .meal-item {
+    padding: 6px 0 6px 16px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.meal-icon svg {
+    transform: translateX(3px);
+}
+
+/* 메뉴 버튼 박스 제거 */
+#menuToggle {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+/* 세 줄 아이콘 */
+#menuToggle span {
+    width: 21px;
+    height: 2px;
+    border-radius: 2px;
+    background: #285a70;
+}
+
+/* 마우스를 올려도 박스가 생기지 않게 */
+#menuToggle:hover {
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+}

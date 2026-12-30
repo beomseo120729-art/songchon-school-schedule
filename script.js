@@ -706,11 +706,17 @@ const MEAL_API_KEY = "5c03c528eb744c85a24a2aaf2619ead8";
 const MEAL_OFFICE_CODE = "G10";
 const MEAL_SCHOOL_CODE = "7441022";
 
+
 async function loadMeal() {
     const mealMenu = document.getElementById("mealMenu");
     const mealInfo = document.getElementById("mealInfo");
 
     if (!mealMenu || !mealInfo) return;
+
+    // 처음에는 메뉴 박스를 숨김
+    mealMenu.replaceChildren();
+    mealMenu.hidden = true;
+    mealInfo.textContent = "";
 
     const today = new Date();
     const date = [
@@ -718,9 +724,6 @@ async function loadMeal() {
         String(today.getMonth() + 1).padStart(2, "0"),
         String(today.getDate()).padStart(2, "0")
     ].join("");
-
-    mealMenu.textContent = "급식을 불러오는 중이에요.";
-    mealInfo.textContent = "";
 
     const params = new URLSearchParams({
         KEY: MEAL_API_KEY,
@@ -744,33 +747,39 @@ async function loadMeal() {
         const data = await response.json();
         const rows = data.mealServiceDietInfo?.[1]?.row;
 
+        // 급식 정보가 없는 날에는 아무것도 표시하지 않음
         if (!rows || rows.length === 0) {
-            mealMenu.textContent = "오늘은 등록된 급식 정보가 없어요.";
             return;
         }
-
-        mealMenu.replaceChildren();
 
         rows.forEach(row => {
             const item = document.createElement("p");
             item.className = "meal-item";
+
             item.textContent = row.DDISH_NM
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/\([^)]*\)/g, "")
-    .split("\n")
-    .map(menu => menu.trim())
-    .filter(menu => menu.length > 0)
-    .map(menu => "• " + menu)
-    .join("\n");
+                .replace(/<br\s*\/?>/gi, "\n")
+                .replace(/\([^)]*\)/g, "")
+                .split("\n")
+                .map(menu => menu.trim())
+                .filter(menu => menu.length > 0)
+                .map(menu => "• " + menu)
+                .join("\n");
 
             mealMenu.appendChild(item);
         });
 
-        mealInfo.textContent = `${today.getMonth() + 1}월 ${today.getDate()}일 급식`;
+        // 급식이 있을 때만 메뉴 박스 표시
+        mealMenu.hidden = false;
+        mealInfo.textContent =
+            `${today.getMonth() + 1}월 ${today.getDate()}일 급식`;
+
     } catch (error) {
         console.error("급식 불러오기 오류:", error);
-        mealMenu.textContent = "급식을 불러오지 못했어요.";
-        mealInfo.textContent = "잠시 후 다시 확인해 주세요.";
+
+        // 오류가 발생해도 빈 안내 문구는 표시하지 않음
+        mealMenu.replaceChildren();
+        mealMenu.hidden = true;
+        mealInfo.textContent = "";
     }
 }
 
