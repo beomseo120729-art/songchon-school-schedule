@@ -1457,9 +1457,11 @@ button {
 /* 모바일 화면 */
 @media (max-width: 600px) {
     .container {
-        width: 96%;
+        width: 92%;
+        max-width: 1120px;
         margin: 24px auto;
     }
+
 
     h1 {
         font-size: 27px;
@@ -2456,4 +2458,138 @@ header.school-header {
     width: 25px;
     height: 25px;
     margin: auto;
+}
+
+/* 관리자 메뉴 */
+.school-header {
+    position: relative;
+}
+
+.admin-menu {
+    position: relative;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+#menuToggle {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid #dce8e9;
+    border-radius: 11px;
+    background: #f4faf8;
+    cursor: pointer;
+}
+
+#menuToggle span {
+    width: 19px;
+    height: 2px;
+    border-radius: 3px;
+    background: #285a70;
+}
+
+.admin-menu-panel {
+    display: none;
+    position: absolute;
+    top: 50px;
+    right: 0;
+    z-index: 100;
+    width: 175px;
+    padding: 14px;
+    border: 1px solid #dce8e9;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 8px 25px rgba(30, 66, 75, 0.12);
+}
+
+.admin-menu-panel.open {
+    display: block;
+}
+
+#adminStatus {
+    margin: 0 0 10px;
+    color: #71838a;
+    font-size: 12px;
+}
+
+.admin-menu-panel button {
+    width: 100%;
+    padding: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: #e5f5ef;
+    color: #285a70;
+    cursor: pointer;
+}
+
+#adminLogoutBtn {
+    margin-top: 7px;
+}
+
+#adminLogoutBtn[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 480px) {
+    #menuToggle {
+        width: 38px;
+        height: 38px;
+    }
+
+    .admin-menu-panel {
+        top: 46px;
+    }
+}
+
+.admin-only[hidden] {
+    display: none !important;
+}
+
+/* 전체 화면 여백 최종 조정 */
+.container {
+    width: 94%;
+    max-width: 1120px;
+    margin: 30px auto;
+}
+
+@media (max-width: 600px) {
+    .container {
+        width: 92%;
+        max-width: 1120px;
+        margin: 24px auto;
+    }
+}
+
+/* 화면 좌우 여백 강제 적용 */
+html,
+body {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    width: calc(100% - 40px) !important;
+    max-width: 1120px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+@media (max-width: 600px) {
+    .container {
+        width: calc(100% - 28px) !important;
+    }
+}
+
+/* 좁은 화면에서도 카드 좌우 여백 확보 */
+@media (max-width: 600px) {
+    .container {
+        width: 88% !important;
+        margin-left: auto !ㄴimportant;
+        margin-right: auto !important;
+    }
 }

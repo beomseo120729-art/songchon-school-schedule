@@ -36,6 +36,42 @@ const passwordPopup = document.getElementById("passwordPopup");
 const schedulePopup = document.getElementById("schedulePopup");
 const viewPopup = document.getElementById("viewPopup");
 
+let isAdmin = false;
+
+// 관리자만 볼 수 있는 요소 설정
+function setAdminOnly(element) {
+    if (!element) return;
+
+    element.classList.add("admin-only");
+    element.hidden = !isAdmin;
+}
+
+// Firebase 로그인 상태에 따라 화면 변경
+function updateAdminUI(user) {
+    isAdmin = !!user;
+
+    setAdminOnly(document.getElementById("addScheduleBtn"));
+    setAdminOnly(document.getElementById("editBtn"));
+    setAdminOnly(document.getElementById("deleteBtn"));
+    setAdminOnly(document.getElementById("noticeUploadBtn"));
+
+    const status = document.getElementById("adminStatus");
+    const loginBtn = document.getElementById("adminLoginBtn");
+    const logoutBtn = document.getElementById("adminLogoutBtn");
+
+    if (status) {
+        status.textContent = isAdmin ? "관리자 로그인 상태" : "일반 방문자";
+    }
+
+    if (loginBtn) loginBtn.hidden = isAdmin;
+    if (logoutBtn) logoutBtn.hidden = !isAdmin;
+    if (isAdmin && passwordPopup) {
+    passwordPopup.style.display = "none";
+}
+}
+
+// 로그인 상태 확인
+onAuthStateChanged(auth, updateAdminUI);
 
 // =========================
 // 달력 그리기
@@ -280,21 +316,6 @@ function renderScheduleCards() {
 loadEvents();
 
 // =========================
-// 관리자 비밀번호 확인
-// =========================
-function checkAdminPassword() {
-
-    const password = prompt("학생회 비밀번호를 입력하세요.");
-
-    if (password === "Stu2027!") {
-        return true;
-    }
-
-    alert("비밀번호가 올바르지 않습니다.");
-    return false;
-}
-
-// =========================
 // 일정 보기
 // =========================
 let currentPopupEvents = [];
@@ -372,22 +393,47 @@ document.getElementById("nextEvent").onclick = () => {
 // 학생회 인증
 // =========================
 
-document.getElementById("addScheduleBtn").onclick = () => {
+// =========================
+// 관리자 메뉴
+// =========================
 
+const menuToggle = document.getElementById("menuToggle");
+const adminMenuPanel = document.getElementById("adminMenuPanel");
+
+menuToggle?.addEventListener("click", () => {
+    adminMenuPanel?.classList.toggle("open");
+});
+
+document.getElementById("adminLoginBtn")?.addEventListener("click", () => {
+    adminMenuPanel?.classList.remove("open");
     passwordPopup.style.display = "flex";
+});
 
+document.getElementById("adminLogoutBtn")?.addEventListener("click", async () => {
+    try {
+        await signOut(auth);
+        adminMenuPanel?.classList.remove("open");
+        alert("로그아웃되었습니다.");
+    } catch (error) {
+        console.error("로그아웃 오류:", error);
+        alert("로그아웃에 실패했어요.");
+    }
+});
+
+// =========================
+// 관리자 로그인
+// =========================
+
+document.getElementById("addScheduleBtn").onclick = () => {
+    if (!isAdmin) return;
+
+    schedulePopup.style.display = "flex";
 };
-
 
 document.getElementById("closePassword").onclick = () => {
-
     passwordPopup.style.display = "none";
-
     document.getElementById("passwordInput").value = "";
-
 };
-
-
 
 document.getElementById("checkPassword").onclick = async () => {
     const email = prompt("관리자 이메일을 입력하세요.");
@@ -403,15 +449,14 @@ document.getElementById("checkPassword").onclick = async () => {
 
         passwordPopup.style.display = "none";
         document.getElementById("passwordInput").value = "";
-        schedulePopup.style.display = "flex";
+
+        alert("관리자 로그인 성공!");
 
     } catch (error) {
         console.error("로그인 오류:", error);
         alert("로그인에 실패했어요. 이메일과 비밀번호를 확인해주세요.");
     }
 };
-
-
 
 // =========================
 // 팝업 닫기ontent
@@ -537,8 +582,10 @@ document.getElementById("nextMonth").onclick = () => {
     drawCalendar();
 };
 document.getElementById("editBtn").onclick = () => {
-    if (!checkAdminPassword()) return;
-
+    if (!isAdmin) {
+    alert("관리자만 이용할 수 있어요.");
+    return;
+}
     const event = currentPopupEvents[currentEventIndex];
 
     if (!event || !event.id) {
@@ -562,7 +609,10 @@ document.getElementById("editBtn").onclick = () => {
 };
 
     document.getElementById("deleteBtn").onclick = async () => {
-    if (!checkAdminPassword()) return;
+    if (!isAdmin) {
+        alert("관리자만 이용할 수 있어요.");
+        return;
+    }
 
     const event = currentPopupEvents[currentEventIndex];
 
@@ -788,6 +838,7 @@ function createNoticeUploadButton() {
     button.id = "noticeUploadBtn";
     button.type = "button";
     button.textContent = "＋ 사진 등록";
+    setAdminOnly(button);
 
     const fileInput = document.createElement("input");
     fileInput.type = "file";
