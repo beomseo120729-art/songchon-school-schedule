@@ -990,6 +990,14 @@ function createNoticeUploadButton() {
     titleInput.placeholder = "가정통신문 제목";
     titleInput.maxLength = 100;
 
+    // 게시 시작일
+const startDateInput = document.createElement("input");
+startDateInput.type = "date";
+
+// 게시 종료일
+const endDateInput = document.createElement("input");
+endDateInput.type = "date";
+
     // 사진 파일 선택
     const fileInput = document.createElement("input");
     fileInput.type = "file";
@@ -1011,10 +1019,12 @@ function createNoticeUploadButton() {
     });
 
     cancelButton.addEventListener("click", () => {
-        form.hidden = true;
-        titleInput.value = "";
-        fileInput.value = "";
-    });
+    form.hidden = true;
+    titleInput.value = "";
+    fileInput.value = "";
+    startDateInput.value = "";
+    endDateInput.value = "";
+});
 
     saveButton.addEventListener("click", async () => {
         const user = auth.currentUser;
@@ -1025,12 +1035,19 @@ function createNoticeUploadButton() {
         }
 
         const title = titleInput.value.trim();
-        const file = fileInput.files[0];
+const file = fileInput.files[0];
+const startDate = startDateInput.value;
+const endDate = endDateInput.value;
 
-        if (!title || !file) {
-            alert("제목과 사진을 모두 선택해주세요.");
-            return;
-        }
+if (!title || !file || !startDate || !endDate) {
+    alert("제목, 사진, 게시 시작일과 종료일을 모두 입력해주세요.");
+    return;
+}
+
+if (endDate < startDate) {
+    alert("게시 종료일은 시작일보다 빠를 수 없어요.");
+    return;
+}
 
         const allowedTypes = [
             "image/jpeg",
@@ -1097,16 +1114,20 @@ function createNoticeUploadButton() {
             saveButton.textContent = "게시판 저장 중...";
 
             await addDoc(collection(db, "notices"), {
-                title: title,
-                image: uploadResult.imageUrl,
-                createdAt: Date.now()
-            });
+    title: title,
+    image: uploadResult.imageUrl,
+    startDate: startDate,
+    endDate: endDate,
+    createdAt: Date.now()
+});
 
             await loadNotices();
 
             titleInput.value = "";
-            fileInput.value = "";
-            form.hidden = true;
+fileInput.value = "";
+startDateInput.value = "";
+endDateInput.value = "";
+form.hidden = true;
 
             alert("가정통신문이 등록되었습니다!");
 
@@ -1125,11 +1146,13 @@ function createNoticeUploadButton() {
     });
 
     form.append(
-        titleInput,
-        fileInput,
-        saveButton,
-        cancelButton
-    );
+    titleInput,
+    startDateInput,
+    endDateInput,
+    fileInput,
+    saveButton,
+    cancelButton
+);
 
     section.append(button, form);
 }

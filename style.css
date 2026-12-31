@@ -2198,25 +2198,33 @@ header.school-header {
     font-variant-numeric: tabular-nums;
 }
 
-/* 사진 등록 버튼 */
-
+/* 가정통신문 등록 버튼 */
 #noticeUploadBtn {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     width: 100%;
-    margin-top: 12px;
-    padding: 10px 12px;
-    border: 1px solid #dceae5;
+    height: 44px;
+
+    margin: 14px 0 0;
+    padding: 0 16px;
+
+    border: 1px solid #dce8e5;
     border-radius: 10px;
+
     background: #f0f7f4;
     color: #547c70;
+
     font-size: 13px;
+    font-weight: 500;
     cursor: pointer;
+    transition: background 0.2s ease;
 }
 
 #noticeUploadBtn:hover {
     background: #dcefe7;
 }
-
 /* =========================
    모바일 화면
 ========================= */
@@ -2662,4 +2670,78 @@ header.school-header {
     color: white;
     font-size: 30px;
     cursor: pointer;
+}
+
+/* =========================
+   가정통신문 등록 폼 디자인
+========================= */
+
+#noticeUploadForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 16px;
+    background: #f7faf9;
+    border: 1px solid #e4eeea;
+    border-radius: 12px;
+}
+
+/* 제목 입력칸 */
+#noticeUploadForm input[type="text"] {
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    padding: 0 13px;
+    border: 1px solid #dce8e5;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #303a3a;
+    font-size: 13px;
+}
+
+#noticeUploadForm input[type="text"]::placeholder {
+    color: #a0afaa;
+}
+
+#noticeUploadForm input[type="text"]:focus {
+    border-color: #65cbb3;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(57, 139, 120, 0.10);
+}
+
+/* 파일 선택 버튼 */
+#noticeUploadForm input[type="file"] {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 9px;
+    border: 1px dashed #b9d9cf;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #607a70;
+    font-size: 12px;
+}
+
+/* 등록 · 취소 버튼 */
+#noticeUploadForm button {
+    width: 100%;
+    min-height: 40px;
+    margin: 0;
+    padding: 9px 12px;
+    border: 1px solid #d5eae3;
+    border-radius: 9px;
+    background: #e8f6f1;
+    color: #398b78;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#noticeUploadForm button:hover {
+    background: #d9efe7;
+}
+
+#noticeUploadForm button:disabled {
+    opacity: 0.6;
+    cursor: wait;
 }
