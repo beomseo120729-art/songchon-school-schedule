@@ -2,7 +2,7 @@ console.log("script 실행됨!");
 
 let editMode = false;
 
-import { db, auth } from "./firebase.js";
+import { db, auth, storage } from "./firebase.js";
 
 import {
   signInWithEmailAndPassword,
@@ -16,8 +16,17 @@ import {
   addDoc,
   deleteDoc,
   updateDoc,
-  doc
+  doc,
+  orderBy,
+  query
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
+  ref,
+  uploadBytes,
+  getDownloadURL
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
 // =========================
 // 학교 일정 저장
 // =========================
@@ -785,12 +794,109 @@ async function loadMeal() {
 
 loadMeal();
 
+
 // =========================
 // 가정통신문 게시판
 // =========================
 
 let notices = [];
 let currentNoticeIndex = 0;
+
+// =========================
+// 사진 확대창
+// =========================
+
+const noticeZoom = document.createElement("div");
+noticeZoom.className = "notice-zoom-overlay";
+noticeZoom.setAttribute("role", "dialog");
+noticeZoom.setAttribute("aria-modal", "true");
+noticeZoom.setAttribute("aria-label", "가정통신문 사진 확대");
+
+const noticeZoomImage = document.createElement("img");
+noticeZoomImage.className = "notice-zoom-image";
+
+const noticeZoomClose = document.createElement("button");
+noticeZoomClose.className = "notice-zoom-close";
+noticeZoomClose.type = "button";
+noticeZoomClose.textContent = "×";
+noticeZoomClose.setAttribute("aria-label", "닫기");
+
+noticeZoom.append(noticeZoomClose, noticeZoomImage);
+document.body.appendChild(noticeZoom);
+
+function openNoticeZoom(src, alt) {
+    noticeZoomImage.src = src;
+    noticeZoomImage.alt = alt;
+    noticeZoom.classList.add("open");
+}
+
+function closeNoticeZoom() {
+    noticeZoom.classList.remove("open");
+    noticeZoomImage.src = "";
+}
+
+noticeZoom.addEventListener("click", closeNoticeZoom);
+
+noticeZoomImage.addEventListener("click", event => {
+    event.stopPropagation();
+});
+
+noticeZoomClose.addEventListener("click", closeNoticeZoom);
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeNoticeZoom();
+    }
+});
+
+// =========================
+// Firebase에서 가정통신문 불러오기
+// =========================
+
+async function loadNotices() {
+    const imageArea = document.getElementById("noticeImageArea");
+
+    if (imageArea) {
+        imageArea.textContent = "가정통신문을 불러오는 중이에요.";
+    }
+
+    try {
+        const noticeQuery = query(
+            collection(db, "notices"),
+            orderBy("createdAt", "asc")
+        );
+
+        const snapshot = await getDocs(noticeQuery);
+
+        notices = [];
+
+        snapshot.forEach(documentSnapshot => {
+            const data = documentSnapshot.data();
+
+            notices.push({
+                id: documentSnapshot.id,
+                title: data.title || "가정통신문",
+                image: data.image || ""
+            });
+        });
+
+        currentNoticeIndex = Math.max(0, notices.length - 1);
+
+        renderNotice();
+
+    } catch (error) {
+        console.error("가정통신문 불러오기 오류:", error);
+
+        if (imageArea) {
+            imageArea.textContent =
+                "가정통신문을 불러오지 못했어요.";
+        }
+    }
+}
+
+// =========================
+// 가정통신문 화면 표시
+// =========================
 
 function renderNotice() {
     const imageArea = document.getElementById("noticeImageArea");
@@ -813,12 +919,31 @@ function renderNotice() {
     const image = document.createElement("img");
     image.src = notice.image;
     image.alt = notice.title;
+    image.tabIndex = 0;
+    image.setAttribute("role", "button");
+    image.setAttribute("aria-label", "사진 확대해서 보기");
+
+    image.addEventListener("click", () => {
+        openNoticeZoom(notice.image, notice.title);
+    });
+
+    image.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openNoticeZoom(notice.image, notice.title);
+        }
+    });
 
     imageArea.appendChild(image);
+
     titleElement.textContent = notice.title;
     pageElement.textContent =
         `${currentNoticeIndex + 1} / ${notices.length}`;
 }
+
+// =========================
+// 이전 / 다음 버튼
+// =========================
 
 document.getElementById("prevNotice")?.addEventListener("click", () => {
     if (notices.length === 0) return;
@@ -838,15 +963,20 @@ document.getElementById("nextNotice")?.addEventListener("click", () => {
     renderNotice();
 });
 
-// 사진 등록 버튼 만들기
+// =========================
+// 사진 등록 버튼
+// =========================
+
 function createNoticeUploadButton() {
     const section = document.querySelector(".notice-section");
+
     if (!section || document.getElementById("noticeUploadBtn")) return;
 
     const button = document.createElement("button");
     button.id = "noticeUploadBtn";
     button.type = "button";
     button.textContent = "＋ 사진 등록";
+
     setAdminOnly(button);
 
     const fileInput = document.createElement("input");
@@ -855,35 +985,80 @@ function createNoticeUploadButton() {
     fileInput.multiple = true;
     fileInput.hidden = true;
 
-    button.addEventListener("click", () => fileInput.click());
+    button.addEventListener("click", () => {
+        if (!isAdmin) {
+            alert("관리자만 이용할 수 있어요.");
+            return;
+        }
 
-    fileInput.addEventListener("change", () => {
+        fileInput.click();
+    });
+
+    fileInput.addEventListener("change", async () => {
         const files = Array.from(fileInput.files || []);
 
-        files.forEach(file => {
-            if (!file.type.startsWith("image/")) return;
+        if (files.length === 0) return;
 
-            const reader = new FileReader();
+        if (!isAdmin) {
+            alert("관리자만 사진을 등록할 수 있어요.");
+            fileInput.value = "";
+            return;
+        }
 
-            reader.onload = () => {
-                notices.push({
+        button.disabled = true;
+        button.textContent = "사진 등록 중...";
+
+        try {
+            for (const file of files) {
+                if (!file.type.startsWith("image/")) continue;
+
+                const safeName = file.name.replace(/[^\w.-]/g, "_");
+                const filePath =
+                    `notices/${Date.now()}_${safeName}`;
+
+                const storageRef = ref(storage, filePath);
+
+                // Firebase Storage에 사진 업로드
+                await uploadBytes(storageRef, file);
+
+                // 사진 다운로드 주소 가져오기
+                const imageUrl = await getDownloadURL(storageRef);
+
+                // Firestore에 제목과 사진 주소 저장
+                await addDoc(collection(db, "notices"), {
                     title: file.name.replace(/\.[^.]+$/, ""),
-                    image: reader.result
+                    image: imageUrl,
+                    storagePath: filePath,
+                    createdAt: Date.now()
                 });
+            }
 
-                currentNoticeIndex = notices.length - 1;
-                renderNotice();
-            };
+            await loadNotices();
 
-            reader.readAsDataURL(file);
-        });
+            alert("가정통신문 사진이 등록되었습니다!");
 
-        fileInput.value = "";
+        } catch (error) {
+            console.error("가정통신문 등록 오류:", error);
+            alert("사진 등록에 실패했어요. Firebase 설정을 확인해주세요.");
+
+        } finally {
+            button.disabled = false;
+            button.textContent = "＋ 사진 등록";
+            fileInput.value = "";
+        }
     });
 
     section.appendChild(button);
     section.appendChild(fileInput);
 }
 
+// =========================
+// 처음 실행
+// =========================
+
 createNoticeUploadButton();
 renderNotice();
+loadNotices();
+
+
+

@@ -2598,3 +2598,68 @@ header.school-header {
     box-shadow: none;
     transform: none;
 }
+
+/* =========================
+   가정통신문 포스터 크기
+========================= */
+
+.notice-image-area {
+    width: 100%;
+    height: auto;
+    min-height: 220px;
+    padding: 0;
+    overflow: hidden;
+}
+
+.notice-image-area img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: contain;
+    cursor: zoom-in;
+}
+
+/* =========================
+   가정통신문 확대 화면
+========================= */
+
+.notice-zoom-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(20, 30, 35, 0.88);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.notice-zoom-overlay.open {
+    display: flex;
+}
+
+.notice-zoom-image {
+    display: block;
+    max-width: 95vw;
+    max-height: 90vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+    cursor: default;
+}
+
+.notice-zoom-close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+}
