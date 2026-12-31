@@ -1083,7 +1083,7 @@ function createNoticeUploadButton() {
             });
 
             const uploadResult = await uploadResponse.json();
-
+console.log("사진 업로드 서버 응답:", uploadResult);
             if (!uploadResponse.ok || !uploadResult.success) {
                 throw new Error(
                     uploadResult.error || "사진 업로드에 실패했어요."
