@@ -2,7 +2,7 @@ console.log("script 실행됨!");
 
 let editMode = false;
 
-import { db, auth, storage } from "./firebase.js";
+import { db, auth } from "./firebase.js";
 
 import {
   signInWithEmailAndPassword,
@@ -20,12 +20,6 @@ import {
   orderBy,
   query
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-import {
-  ref,
-  uploadBytes,
-  getDownloadURL
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
 // =========================
 // 학교 일정 저장
@@ -963,6 +957,7 @@ document.getElementById("nextNotice")?.addEventListener("click", () => {
     renderNotice();
 });
 
+
 // =========================
 // 사진 등록 버튼
 // =========================
@@ -972,84 +967,168 @@ function createNoticeUploadButton() {
 
     if (!section || document.getElementById("noticeUploadBtn")) return;
 
+    const WORKER_URL =
+        "https://royal-sound-fb04.beomseo07.workers.dev/";
+
     const button = document.createElement("button");
     button.id = "noticeUploadBtn";
     button.type = "button";
-    button.textContent = "＋ 사진 등록";
+    button.textContent = "＋ 가정통신문 등록";
 
     setAdminOnly(button);
 
+    const form = document.createElement("div");
+    form.id = "noticeUploadForm";
+    form.hidden = true;
+
+    // 제목 입력
+    const titleInput = document.createElement("input");
+    titleInput.type = "text";
+    titleInput.placeholder = "가정통신문 제목";
+    titleInput.maxLength = 100;
+
+    // 사진 파일 선택
     const fileInput = document.createElement("input");
     fileInput.type = "file";
-    fileInput.accept = "image/*";
-    fileInput.multiple = true;
-    fileInput.hidden = true;
+    fileInput.accept = "image/jpeg,image/png,image/webp";
+
+    // 등록 버튼
+    const saveButton = document.createElement("button");
+    saveButton.type = "button";
+    saveButton.textContent = "등록";
+
+    // 취소 버튼
+    const cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.textContent = "취소";
 
     button.addEventListener("click", () => {
-        if (!isAdmin) {
-            alert("관리자만 이용할 수 있어요.");
-            return;
-        }
-
-        fileInput.click();
+        if (!isAdmin) return;
+        form.hidden = !form.hidden;
     });
 
-    fileInput.addEventListener("change", async () => {
-        const files = Array.from(fileInput.files || []);
+    cancelButton.addEventListener("click", () => {
+        form.hidden = true;
+        titleInput.value = "";
+        fileInput.value = "";
+    });
 
-        if (files.length === 0) return;
+    saveButton.addEventListener("click", async () => {
+        const user = auth.currentUser;
 
-        if (!isAdmin) {
-            alert("관리자만 사진을 등록할 수 있어요.");
-            fileInput.value = "";
+        if (!user || !isAdmin) {
+            alert("관리자 로그인이 필요해요.");
             return;
         }
 
-        button.disabled = true;
-        button.textContent = "사진 등록 중...";
+        const title = titleInput.value.trim();
+        const file = fileInput.files[0];
+
+        if (!title || !file) {
+            alert("제목과 사진을 모두 선택해주세요.");
+            return;
+        }
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("JPG, PNG, WEBP 사진만 등록할 수 있어요.");
+            return;
+        }
+
+        // 사진 크기 제한: 4MB
+        if (file.size > 4 * 1024 * 1024) {
+            alert("사진은 4MB 이하로 선택해주세요.");
+            return;
+        }
+
+        saveButton.disabled = true;
+        saveButton.textContent = "사진 업로드 중...";
 
         try {
-            for (const file of files) {
-                if (!file.type.startsWith("image/")) continue;
+            // Firebase 관리자 로그인 토큰 가져오기
+            const idToken = await user.getIdToken();
 
-                const safeName = file.name.replace(/[^\w.-]/g, "_");
-                const filePath =
-                    `notices/${Date.now()}_${safeName}`;
+            // 사진을 Base64로 변환
+            const imageData = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
 
-                const storageRef = ref(storage, filePath);
+                reader.onload = () => {
+                    const result = reader.result;
+                    resolve(result.split(",")[1]);
+                };
 
-                // Firebase Storage에 사진 업로드
-                await uploadBytes(storageRef, file);
+                reader.onerror = () => {
+                    reject(new Error("사진을 읽지 못했어요."));
+                };
 
-                // 사진 다운로드 주소 가져오기
-                const imageUrl = await getDownloadURL(storageRef);
+                reader.readAsDataURL(file);
+            });
 
-                // Firestore에 제목과 사진 주소 저장
-                await addDoc(collection(db, "notices"), {
-                    title: file.name.replace(/\.[^.]+$/, ""),
-                    image: imageUrl,
-                    storagePath: filePath,
-                    createdAt: Date.now()
-                });
+            // Cloudflare Worker로 사진 전송
+            const uploadResponse = await fetch(WORKER_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    idToken: idToken,
+                    image: imageData,
+                    mimeType: file.type
+                })
+            });
+
+            const uploadResult = await uploadResponse.json();
+
+            if (!uploadResponse.ok || !uploadResult.success) {
+                throw new Error(
+                    uploadResult.error || "사진 업로드에 실패했어요."
+                );
             }
+
+            // 사진 주소와 제목을 Firebase에 저장
+            saveButton.textContent = "게시판 저장 중...";
+
+            await addDoc(collection(db, "notices"), {
+                title: title,
+                image: uploadResult.imageUrl,
+                createdAt: Date.now()
+            });
 
             await loadNotices();
 
-            alert("가정통신문 사진이 등록되었습니다!");
+            titleInput.value = "";
+            fileInput.value = "";
+            form.hidden = true;
+
+            alert("가정통신문이 등록되었습니다!");
 
         } catch (error) {
             console.error("가정통신문 등록 오류:", error);
-            alert("사진 등록에 실패했어요. Firebase 설정을 확인해주세요.");
+
+            alert(
+                "등록에 실패했어요.\n" +
+                (error.message || "잠시 후 다시 시도해주세요.")
+            );
 
         } finally {
-            button.disabled = false;
-            button.textContent = "＋ 사진 등록";
-            fileInput.value = "";
+            saveButton.disabled = false;
+            saveButton.textContent = "등록";
         }
     });
 
-    section.appendChild(button);
-    section.appendChild(fileInput);
+    form.append(
+        titleInput,
+        fileInput,
+        saveButton,
+        cancelButton
+    );
+
+    section.append(button, form);
 }
 
 // =========================
