@@ -7,7 +7,9 @@ import { db, auth } from "./firebase.js";
 import {
   signInWithEmailAndPassword,
   onAuthStateChanged,
-  signOut
+  signOut,
+  setPersistence,
+  browserSessionPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
@@ -448,13 +450,14 @@ document.getElementById("checkPassword").onclick = async () => {
     }
 
     try {
-        await signInWithEmailAndPassword(auth, email, password);
+    await setPersistence(auth, browserSessionPersistence);
 
-        passwordPopup.style.display = "none";
-        document.getElementById("passwordInput").value = "";
+    await signInWithEmailAndPassword(auth, email, password);
 
-        alert("관리자 로그인 성공!");
+    passwordPopup.style.display = "none";
+    document.getElementById("passwordInput").value = "";
 
+    alert("관리자 로그인 성공!");
     } catch (error) {
         console.error("로그인 오류:", error);
         alert("로그인에 실패했어요. 이메일과 비밀번호를 확인해주세요.");
@@ -1083,7 +1086,7 @@ function createNoticeUploadButton() {
             });
 
             const uploadResult = await uploadResponse.json();
-console.log("사진 업로드 서버 응답:", uploadResult);
+            console.log("사진 업로드 서버 응답:", uploadResult);
             if (!uploadResponse.ok || !uploadResult.success) {
                 throw new Error(
                     uploadResult.error || "사진 업로드에 실패했어요."
