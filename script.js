@@ -61,8 +61,9 @@ function updateAdminUI(user) {
     const noticeButton = document.getElementById("noticeUploadBtn");
 
 if (noticeButton) {
-    noticeButton.style.display = isAdmin ? "flex" : "none";
+    noticeButton.hidden = !isAdmin;
 }
+
 
     const status = document.getElementById("adminStatus");
     const loginBtn = document.getElementById("adminLoginBtn");
