@@ -58,7 +58,11 @@ function updateAdminUI(user) {
     setAdminOnly(document.getElementById("addScheduleBtn"));
     setAdminOnly(document.getElementById("editBtn"));
     setAdminOnly(document.getElementById("deleteBtn"));
-    setAdminOnly(document.getElementById("noticeUploadBtn"));
+    const noticeButton = document.getElementById("noticeUploadBtn");
+
+if (noticeButton) {
+    noticeButton.style.display = isAdmin ? "flex" : "none";
+}
 
     const status = document.getElementById("adminStatus");
     const loginBtn = document.getElementById("adminLoginBtn");
