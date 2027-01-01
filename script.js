@@ -982,8 +982,8 @@ function createNoticeUploadButton() {
     button.type = "button";
     button.textContent = "＋ 가정통신문 등록";
 
-    setAdminOnly(button);
-
+    button.hidden = !isAdmin;
+    
     const form = document.createElement("div");
     form.id = "noticeUploadForm";
     form.hidden = true;
