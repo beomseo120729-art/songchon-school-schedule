@@ -2745,3 +2745,9 @@ header.school-header {
     opacity: 0.6;
     cursor: wait;
 }
+
+/* 로그인하지 않았을 때 관리자 기능 숨기기 */
+#noticeUploadBtn[hidden],
+#noticeUploadForm[hidden] {
+    display: none !important;
+}
