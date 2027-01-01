@@ -9,7 +9,7 @@ import {
   onAuthStateChanged,
   signOut,
   setPersistence,
-  browserSessionPersistence
+  inMemoryPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
@@ -454,7 +454,7 @@ document.getElementById("checkPassword").onclick = async () => {
     }
 
     try {
-    await setPersistence(auth, browserSessionPersistence);
+    await setPersistence(auth, inMemoryPersistence);
 
     await signInWithEmailAndPassword(auth, email, password);
 
@@ -983,7 +983,7 @@ function createNoticeUploadButton() {
     button.textContent = "＋ 가정통신문 등록";
 
     button.hidden = !isAdmin;
-    
+
     const form = document.createElement("div");
     form.id = "noticeUploadForm";
     form.hidden = true;
