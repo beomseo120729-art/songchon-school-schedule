@@ -54,6 +54,8 @@ function setAdminOnly(element) {
 // Firebase 로그인 상태에 따라 화면 변경
 function updateAdminUI(user) {
     isAdmin = !!user;
+    console.log("관리자 로그인 상태:", isAdmin);
+    console.log("등록 버튼 요소:", document.getElementById("noticeUploadBtn"));
 
     setAdminOnly(document.getElementById("addScheduleBtn"));
     setAdminOnly(document.getElementById("editBtn"));
