@@ -1171,6 +1171,3 @@ form.hidden = true;
 createNoticeUploadButton();
 renderNotice();
 loadNotices();
-
-
-
