@@ -806,6 +806,8 @@ loadMeal();
 
 let notices = [];
 let currentNoticeIndex = 0;
+let editingNoticeId = null;
+let currentNoticeImage = "";
 
 // =========================
 // 사진 확대창
@@ -1007,11 +1009,12 @@ document.getElementById("nextNotice")?.addEventListener("click", () => {
 // 가정통신문 수정
 // =========================
 
-async function editNotice(noticeId) {
+function editNotice(noticeId) {
     if (!isAdmin || !auth.currentUser) {
-    alert("관리자 로그인이 필요해요.");
-    return;
-}
+        alert("관리자 로그인이 필요해요.");
+        return;
+    }
+
     const notice = notices.find(item => item.id === noticeId);
 
     if (!notice) {
@@ -1019,46 +1022,37 @@ async function editNotice(noticeId) {
         return;
     }
 
-    const newTitle = prompt("가정통신문 제목을 수정하세요.", notice.title);
-    if (newTitle === null) return;
+    editingNoticeId = noticeId;
+    currentNoticeImage = notice.image || "";
 
-    const newStartDate = prompt(
-        "게시 시작일을 입력하세요. (YYYY-MM-DD)",
-        notice.startDate
-    );
-    if (newStartDate === null) return;
+    const form = document.getElementById("noticeUploadForm");
 
-    const newEndDate = prompt(
-        "게시 종료일을 입력하세요. (YYYY-MM-DD)",
-        notice.endDate
-    );
-    if (newEndDate === null) return;
+    const inputs = form.querySelectorAll("input");
 
-    if (!newTitle.trim() || !newStartDate || !newEndDate) {
-        alert("제목과 게시 기간을 모두 입력해주세요.");
-        return;
-    }
+    const titleInput = inputs[0];
+    const startDateInput = inputs[1];
+    const endDateInput = inputs[2];
+    const fileInput = inputs[3];
 
-    if (newEndDate < newStartDate) {
-        alert("종료일은 시작일보다 빠를 수 없어요.");
-        return;
-    }
+    titleInput.value = notice.title;
+    startDateInput.value = notice.startDate;
+    endDateInput.value = notice.endDate;
 
-    try {
-        await updateDoc(doc(db, "notices", noticeId), {
-            title: newTitle.trim(),
-            startDate: newStartDate,
-            endDate: newEndDate
-        });
+    fileInput.value = "";
 
-        await loadNotices();
+    const saveButton = form.querySelector("button");
 
-        alert("가정통신문이 수정되었습니다!");
+    saveButton.textContent = "수정 완료";
 
-    } catch (error) {
-        console.error("가정통신문 수정 오류:", error);
-        alert("수정에 실패했어요.");
-    }
+    form.hidden = false;
+
+    document.getElementById("noticeUploadBtn").textContent =
+        "가정통신문 수정 중";
+
+    form.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
 }
 
 // =========================
@@ -1149,72 +1143,100 @@ endDateInput.type = "date";
     cancelButton.textContent = "취소";
 
     button.addEventListener("click", () => {
-        if (!isAdmin) return;
-        form.hidden = !form.hidden;
-    });
+    if (!isAdmin) return;
+
+    // 수정 중이면 등록 모드로 전환하지 않음
+    if (editingNoticeId) return;
+
+    if (form.hidden) {
+        titleInput.value = "";
+        startDateInput.value = "";
+        endDateInput.value = "";
+        fileInput.value = "";
+        currentNoticeImage = "";
+        saveButton.textContent = "등록";
+    }
+
+    form.hidden = !form.hidden;
+});
 
     cancelButton.addEventListener("click", () => {
     form.hidden = true;
+
+    editingNoticeId = null;
+    currentNoticeImage = "";
+
     titleInput.value = "";
     fileInput.value = "";
     startDateInput.value = "";
     endDateInput.value = "";
+
+    saveButton.textContent = "등록";
+    button.textContent = "＋ 가정통신문 등록";
 });
 
-    saveButton.addEventListener("click", async () => {
-        const user = auth.currentUser;
+    
+saveButton.addEventListener("click", async () => {
+    const user = auth.currentUser;
 
-        if (!user || !isAdmin) {
-            alert("관리자 로그인이 필요해요.");
-            return;
-        }
+    if (!user || !isAdmin) {
+        alert("관리자 로그인이 필요해요.");
+        return;
+    }
 
-        const title = titleInput.value.trim();
-const file = fileInput.files[0];
-const startDate = startDateInput.value;
-const endDate = endDateInput.value;
+    const title = titleInput.value.trim();
+    const file = fileInput.files[0];
+    const startDate = startDateInput.value;
+    const endDate = endDateInput.value;
 
-if (!title || !file || !startDate || !endDate) {
-    alert("제목, 사진, 게시 시작일과 종료일을 모두 입력해주세요.");
-    return;
-}
+    if (!title || !startDate || !endDate) {
+        alert("제목과 게시 시작일, 종료일을 입력해주세요.");
+        return;
+    }
 
-if (endDate < startDate) {
-    alert("게시 종료일은 시작일보다 빠를 수 없어요.");
-    return;
-}
+    if (!editingNoticeId && !file) {
+        alert("사진을 선택해주세요.");
+        return;
+    }
 
-        const allowedTypes = [
-            "image/jpeg",
-            "image/png",
-            "image/webp"
-        ];
+    if (endDate < startDate) {
+        alert("게시 종료일은 시작일보다 빠를 수 없어요.");
+        return;
+    }
 
-        if (!allowedTypes.includes(file.type)) {
-            alert("JPG, PNG, WEBP 사진만 등록할 수 있어요.");
-            return;
-        }
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
 
-        // 사진 크기 제한: 4MB
-        if (file.size > 4 * 1024 * 1024) {
-            alert("사진은 4MB 이하로 선택해주세요.");
-            return;
-        }
+    if (file && !allowedTypes.includes(file.type)) {
+        alert("JPG, PNG, WEBP 사진만 등록할 수 있어요.");
+        return;
+    }
 
-        saveButton.disabled = true;
-        saveButton.textContent = "사진 업로드 중...";
+    if (file && file.size > 4 * 1024 * 1024) {
+        alert("사진은 4MB 이하로 선택해주세요.");
+        return;
+    }
 
-        try {
-            // Firebase 관리자 로그인 토큰 가져오기
+    saveButton.disabled = true;
+    saveButton.textContent = "저장 중...";
+
+    try {
+        let imageUrl = currentNoticeImage;
+
+        // 새 사진을 선택한 경우에만 업로드
+        if (file) {
+            saveButton.textContent = "사진 업로드 중...";
+
             const idToken = await user.getIdToken();
 
-            // 사진을 Base64로 변환
             const imageData = await new Promise((resolve, reject) => {
                 const reader = new FileReader();
 
                 reader.onload = () => {
-                    const result = reader.result;
-                    resolve(result.split(",")[1]);
+                    resolve(reader.result.split(",")[1]);
                 };
 
                 reader.onerror = () => {
@@ -1224,7 +1246,6 @@ if (endDate < startDate) {
                 reader.readAsDataURL(file);
             });
 
-            // Cloudflare Worker로 사진 전송
             const uploadResponse = await fetch(WORKER_URL, {
                 method: "POST",
                 headers: {
@@ -1238,56 +1259,80 @@ if (endDate < startDate) {
             });
 
             const uploadResult = await uploadResponse.json();
-            console.log("사진 업로드 서버 응답:", uploadResult);
+
             if (!uploadResponse.ok || !uploadResult.success) {
                 throw new Error(
                     uploadResult.error || "사진 업로드에 실패했어요."
                 );
             }
 
-            // 사진 주소와 제목을 Firebase에 저장
-            saveButton.textContent = "게시판 저장 중...";
+            imageUrl = uploadResult.imageUrl;
+        }
 
+        saveButton.textContent = "게시판 저장 중...";
+
+        const noticeData = {
+            title: title,
+            image: imageUrl,
+            startDate: startDate,
+            endDate: endDate
+        };
+
+        if (editingNoticeId) {
+            await updateDoc(
+                doc(db, "notices", editingNoticeId),
+                noticeData
+            );
+        } else {
             await addDoc(collection(db, "notices"), {
-    title: title,
-    image: uploadResult.imageUrl,
-    startDate: startDate,
-    endDate: endDate,
-    createdAt: Date.now()
+                ...noticeData,
+                createdAt: Date.now()
+            });
+        }
+
+        const wasEdit = !!editingNoticeId;
+
+        editingNoticeId = null;
+        currentNoticeImage = "";
+
+        titleInput.value = "";
+        fileInput.value = "";
+        startDateInput.value = "";
+        endDateInput.value = "";
+
+        form.hidden = true;
+        button.textContent = "＋ 가정통신문 등록";
+
+        await loadNotices();
+
+        alert(
+            wasEdit
+                ? "가정통신문이 수정되었습니다!"
+                : "가정통신문이 등록되었습니다!"
+        );
+
+    } catch (error) {
+        console.error("가정통신문 저장 오류:", error);
+
+        alert(
+            "저장에 실패했어요.\n" +
+            (error.message || "잠시 후 다시 시도해주세요.")
+        );
+
+    } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = editingNoticeId ? "수정 완료" : "등록";
+    }
 });
 
-            await loadNotices();
-
-            titleInput.value = "";
-fileInput.value = "";
-startDateInput.value = "";
-endDateInput.value = "";
-form.hidden = true;
-
-            alert("가정통신문이 등록되었습니다!");
-
-        } catch (error) {
-            console.error("가정통신문 등록 오류:", error);
-
-            alert(
-                "등록에 실패했어요.\n" +
-                (error.message || "잠시 후 다시 시도해주세요.")
-            );
-
-        } finally {
-            saveButton.disabled = false;
-            saveButton.textContent = "등록";
-        }
-    });
-
     form.append(
-    titleInput,
-    startDateInput,
-    endDateInput,
-    fileInput,
-    saveButton,
-    cancelButton
-);
+        titleInput,
+        startDateInput,
+        endDateInput,
+        fileInput,
+        saveButton,
+        cancelButton
+    );
 
     section.append(button, form);
 }
