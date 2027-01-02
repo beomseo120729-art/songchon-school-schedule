@@ -80,6 +80,7 @@ if (noticeButton) {
     if (isAdmin && passwordPopup) {
     passwordPopup.style.display = "none";
 }
+renderNotice();
 }
 
 // 로그인 상태 확인
@@ -878,10 +879,12 @@ async function loadNotices() {
             const data = documentSnapshot.data();
 
             notices.push({
-                id: documentSnapshot.id,
-                title: data.title || "가정통신문",
-                image: data.image || ""
-            });
+    id: documentSnapshot.id,
+    title: data.title || "가정통신문",
+    image: data.image || "",
+    startDate: data.startDate || "",
+    endDate: data.endDate || ""
+});
         });
 
         currentNoticeIndex = Math.max(0, notices.length - 1);
@@ -940,9 +943,41 @@ function renderNotice() {
 
     imageArea.appendChild(image);
 
-    titleElement.textContent = notice.title;
-    pageElement.textContent =
-        `${currentNoticeIndex + 1} / ${notices.length}`;
+titleElement.textContent = notice.title;
+pageElement.textContent =
+    `${currentNoticeIndex + 1} / ${notices.length}`;
+
+// 관리자 전용 수정·삭제 버튼
+let noticeAdminActions = document.getElementById("noticeAdminActions");
+
+if (!noticeAdminActions) {
+    noticeAdminActions = document.createElement("div");
+    noticeAdminActions.id = "noticeAdminActions";
+    imageArea.parentElement.appendChild(noticeAdminActions);
+}
+
+noticeAdminActions.replaceChildren();
+noticeAdminActions.hidden = !isAdmin;
+
+if (isAdmin) {
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "수정";
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "삭제";
+
+    noticeAdminActions.append(editButton, deleteButton);
+
+    editButton.addEventListener("click", () => {
+        editNotice(notice.id);
+    });
+
+    deleteButton.addEventListener("click", () => {
+        deleteNotice(notice.id);
+    });
+}
 }
 
 // =========================
@@ -967,6 +1002,99 @@ document.getElementById("nextNotice")?.addEventListener("click", () => {
     renderNotice();
 });
 
+
+// =========================
+// 가정통신문 수정
+// =========================
+
+async function editNotice(noticeId) {
+    if (!isAdmin || !auth.currentUser) {
+    alert("관리자 로그인이 필요해요.");
+    return;
+}
+    const notice = notices.find(item => item.id === noticeId);
+
+    if (!notice) {
+        alert("수정할 가정통신문을 찾을 수 없어요.");
+        return;
+    }
+
+    const newTitle = prompt("가정통신문 제목을 수정하세요.", notice.title);
+    if (newTitle === null) return;
+
+    const newStartDate = prompt(
+        "게시 시작일을 입력하세요. (YYYY-MM-DD)",
+        notice.startDate
+    );
+    if (newStartDate === null) return;
+
+    const newEndDate = prompt(
+        "게시 종료일을 입력하세요. (YYYY-MM-DD)",
+        notice.endDate
+    );
+    if (newEndDate === null) return;
+
+    if (!newTitle.trim() || !newStartDate || !newEndDate) {
+        alert("제목과 게시 기간을 모두 입력해주세요.");
+        return;
+    }
+
+    if (newEndDate < newStartDate) {
+        alert("종료일은 시작일보다 빠를 수 없어요.");
+        return;
+    }
+
+    try {
+        await updateDoc(doc(db, "notices", noticeId), {
+            title: newTitle.trim(),
+            startDate: newStartDate,
+            endDate: newEndDate
+        });
+
+        await loadNotices();
+
+        alert("가정통신문이 수정되었습니다!");
+
+    } catch (error) {
+        console.error("가정통신문 수정 오류:", error);
+        alert("수정에 실패했어요.");
+    }
+}
+
+// =========================
+// 가정통신문 삭제
+// =========================
+
+async function deleteNotice(noticeId) {
+    if (!isAdmin || !auth.currentUser) {
+    alert("관리자 로그인이 필요해요.");
+    return;
+}
+    const notice = notices.find(item => item.id === noticeId);
+
+    if (!notice) {
+        alert("삭제할 가정통신문을 찾을 수 없어요.");
+        return;
+    }
+
+    const confirmed = confirm(
+        `"${notice.title}" 가정통신문을 삭제하시겠습니까?\n삭제하면 복구할 수 없어요.`
+    );
+
+    if (!confirmed) return;
+
+    try {
+        await deleteDoc(doc(db, "notices", noticeId));
+
+        await loadNotices();
+
+        alert("가정통신문이 삭제되었습니다!");
+
+    } catch (error) {
+        console.error("가정통신문 삭제 오류:", error);
+        alert("삭제에 실패했어요.");
+    }
+}
 
 // =========================
 // 사진 등록 버튼
